@@ -1,0 +1,16 @@
+$ vercel
+Vercel CLI 68.6.0
+  Directory       ~/myapp
+  Team            it-college6
+? Which project? → 「Create a new project」を選択
+  ❯ Create a new project
+? Name? myapp      （Enterで既定値＝フォルダ名）
+! This is the project’s first deployment, so it will go to production.
+  Detected Express (Output Directory: N/A)
+? Customize settings? no
+✓ Created         it-college6/myapp
+  Inspect         https://vercel.com/it-college6/myapp/6hmfABXtzd7M3gJ9oaFaJpj37js5
+  Production      https://myapp-6d0bm2s3d-it-college6.vercel.app
+▲ Aliased         https://myapp-tawny-iota.vercel.app
+✓ Ready in 9s
+📝  Deployed to production. Run `vercel --prod` to overwrite later (https://vercel.link/2F).

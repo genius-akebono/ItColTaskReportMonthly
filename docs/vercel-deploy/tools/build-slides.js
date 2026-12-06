@@ -64,7 +64,7 @@ async function diagram(name) {
     slideNumber: { x: 12.3, y: 6.95, w: 0.6, h: 0.35, fontSize: 11, color: "64748B", align: "right" },
   });
 
-  const sections = { intro: "はじめに", how: "しくみと手順", cli: "CLIのメリット", ai: "AI × CLI", end: "まとめ" };
+  const sections = { intro: "はじめに", how: "しくみと手順", real: "実機でやってみた", cli: "CLIのメリット", ai: "AI × CLI", end: "まとめ" };
   const shadow = () => ({ type: "outer", color: "94A3B8", opacity: 0.25, blur: 8, offset: 2, angle: 90 });
   const msg = (sec, title, notes) => {
     const s = pres.addSlide({ masterName: "Message", sectionTitle: sec });
@@ -77,6 +77,15 @@ async function diagram(name) {
   const iconCircle = async (s, x, y, d, iconName, bg, name) => {
     s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: bg }, line: { type: "none" }, objectName: name + " circle" });
     s.addImage({ data: await icon(iconName, "FFFFFF"), x: x + d * 0.25, y: y + d * 0.25, w: d * 0.5, h: d * 0.5, altText: name, objectName: name + " icon" });
+  };
+  const CAP = path.join(ROOT, "captures");
+  const fit = async (sl, file, x, y, maxW, maxH, alt, align = "center") => {
+    const m = await sharp(path.join(CAP, file)).metadata();
+    let w = maxW, h = (maxW * m.height) / m.width;
+    if (h > maxH) { h = maxH; w = (maxH * m.width) / m.height; }
+    const ox = align === "left" ? 0 : (maxW - w) / 2;
+    sl.addImage({ path: path.join(CAP, file), x: x + ox, y, w, h, altText: alt, objectName: "capture " + file });
+    return { x: x + ox, y, w, h };
   };
   const diagramSlide = async (sec, title, file, alt, notes) => {
     const s = msg(sec, title, notes);
@@ -141,6 +150,7 @@ async function diagram(name) {
   s.addText([{ text: "プロジェクト名", options: { bold: true, breakLine: true } }, { text: "自分で決める（英小文字・数字・-）", options: { fontSize: 13 } }], { x: 3.1, y: 3.75, w: 3.3, h: 1.1, fontSize: 17, color: C.text1, align: "center", valign: "middle", isTextBox: true, objectName: "label project text" });
   card(s, 7.0, 3.75, 3.3, 1.1, "FFEDD5", "label domain");
   s.addText([{ text: "Vercel のドメイン", options: { bold: true, breakLine: true } }, { text: "無料で使える", options: { fontSize: 13 } }], { x: 7.0, y: 3.75, w: 3.3, h: 1.1, fontSize: 17, color: C.text1, align: "center", valign: "middle", isTextBox: true, objectName: "label domain text" });
+  s.addText("※ 名前がほかの人に使われていると、myapp-tawny-iota.vercel.app のような別名が自動で付きます（実機で確認）", { x: 0.9, y: 4.95, w: 11.5, h: 0.4, fontSize: 13, color: "64748B", align: "center", isTextBox: true, objectName: "name note" });
   const chips = [["FaLock", "HTTPS が自動", C.accent4, HEX.accent4], ["FaGlobe", "世界中に高速配信", C.accent1, HEX.accent1], ["FaYenSign", "Hobby プランは無料", C.accent2, HEX.accent2]];
   for (let i = 0; i < chips.length; i++) {
     const [ic, label, , hex] = chips[i];
@@ -176,6 +186,55 @@ async function diagram(name) {
   ], { x: 7.55, y: 3.55, w: 4.7, h: 2.2, fontSize: 17, color: C.text2, paraSpaceAfter: 8, valign: "top", isTextBox: true, objectName: "prod bullets" });
 
   s.addText("迷ったら、まずプレビュー。本番は確認してから。", { x: 0.9, y: 6.0, w: 11.5, h: 0.6, fontSize: 18, bold: true, color: C.text1, align: "center", valign: "middle", isTextBox: true, objectName: "takeaway" });
+
+  // ---- 実機でやってみた ----
+  pres.addSection({ title: sections.real });
+  // R1. 準備
+  s = msg(sections.real, "実機で確認：Ubuntu に3つのコマンドで準備できた",
+    "ここからは実際にこのマシン（Ubuntu 24.04）で手順書どおりに実行した画面です。nvm で Node.js を入れ、npm で Vercel CLI を入れるだけで準備は終わりです。");
+  const r1 = await fit(s, "term-03-node.png", 0.6, 1.55, 7.9, 2.75, "nvm install --lts で Node.js v26.14.0 が入った画面", "left");
+  await fit(s, "term-04-cli.png", 0.6, r1.y + r1.h + 0.3, r1.w, 2.75, "npm install -g vercel で Vercel CLI 68.6.0 が入った画面", "left");
+  const envs = [["FaLaptopCode", "Ubuntu 24.04.5 LTS", HEX.accent2], ["FaCode", "Node.js v26.14.0（nvm）", HEX.accent1], ["FaTerminal", "Vercel CLI 68.6.0", HEX.dk1]];
+  for (let i = 0; i < envs.length; i++) {
+    const [ic, label, hex] = envs[i];
+    const y = 1.9 + i * 1.55;
+    card(s, 8.9, y, 3.8, 1.2, C.background2, "env " + label);
+    await iconCircle(s, 9.1, y + 0.2, 0.8, ic, hex, label);
+    s.addText(label, { x: 10.05, y, w: 2.55, h: 1.2, fontSize: 15, bold: true, color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: "env text " + label });
+  }
+
+  // R2. アカウント作成
+  s = msg(sections.real, "アカウント作成とログインは、ブラウザで1回だけ",
+    "vercel login を実行すると URL が表示されます。ブラウザで開いて Sign Up からメールアドレスで登録し、確認コードを承認すると、ターミナルに Logged in と表示されます。2回目以降は不要です。");
+  await fit(s, "browser-device.png", 0.6, 1.55, 6.0, 5.2, "ブラウザで開いたデバイス承認ページ（Continue with Vercel）");
+  await fit(s, "term-05-login.png", 6.9, 1.55, 5.85, 2.3, "vercel login で URL が表示され、Logged in as akimoto-2735 となった画面");
+  s.addText([
+    { text: "vercel login で表示された URL を開く", options: { bullet: { type: "number" }, breakLine: true } },
+    { text: "Sign Up → メールアドレスで登録（Hobby）", options: { bullet: { type: "number" }, breakLine: true } },
+    { text: "確認コードを見て承認 → Logged in", options: { bullet: { type: "number" } } },
+  ], { x: 6.9, y: 4.15, w: 5.85, h: 2.0, fontSize: 16, color: C.text1, paraSpaceAfter: 8, valign: "top", isTextBox: true, objectName: "login steps" });
+
+  // R3. 最初の vercel
+  s = msg(sections.real, "最初の vercel は、質問に答えるだけで公開まで進む",
+    "CLI 68 では最初に Which project? と聞かれるので Create a new project を選びます。名前は Enter でフォルダ名、Customize settings は no。Express が自動で検出され、9秒で公開されました。myapp はすでに他の人が使っている名前なので、myapp-tawny-iota という別名URLが自動で付きました。");
+  await fit(s, "term-07-first-deploy.png", 0.6, 1.5, 12.1, 4.55, "初回 vercel の実行画面：Create a new project を選び、Express を検出して myapp-tawny-iota.vercel.app に公開");
+  card(s, 0.9, 6.2, 11.5, 0.65, "FFEDD5", "random url note", HEX.accent2);
+  s.addText("名前が使用済みなら、ランダムな別名URL（例：myapp-tawny-iota.vercel.app）が自動で付く", { x: 0.9, y: 6.2, w: 11.5, h: 0.65, fontSize: 16, bold: true, color: C.text1, align: "center", valign: "middle", isTextBox: true, objectName: "random url text" });
+
+  // R4. 本番公開
+  s = msg(sections.real, "vercel --prod の数秒後、世界中から見られるようになった",
+    "vercel --prod で本番を更新し、発行された URL をブラウザで開くと、ローカルと同じページが表示されました。/api/hello も JSON を返しています。");
+  await fit(s, "term-08-prod.png", 0.6, 1.5, 7.2, 2.35, "vercel --prod の実行画面と curl での確認", "left");
+  await fit(s, "browser-app.png", 0.6, 4.05, 7.2, 2.85, "公開された https://myapp-tawny-iota.vercel.app をブラウザで開いた画面", "left");
+  card(s, 8.2, 1.5, 4.5, 5.4, C.text1, "result card");
+  s.addText("公開URL", { x: 8.5, y: 1.75, w: 3.9, h: 0.5, fontSize: 16, color: "94A3B8", margin: 0, isTextBox: true, objectName: "result label" });
+  s.addText("myapp-tawny-iota\n.vercel.app", { x: 8.5, y: 2.25, w: 3.9, h: 1.2, fontSize: 22, bold: true, fontFace: "Courier New", color: "5EEAD4", margin: 0, valign: "top", isTextBox: true, objectName: "result url" });
+  s.addText([
+    { text: "費用 0円（Hobby）", options: { bullet: true, breakLine: true } },
+    { text: "HTTPS 自動", options: { bullet: true, breakLine: true } },
+    { text: "ビルド〜公開 約10秒", options: { bullet: true, breakLine: true } },
+    { text: "サーバー設定 0行", options: { bullet: true } },
+  ], { x: 8.5, y: 3.75, w: 3.9, h: 2.8, fontSize: 17, color: C.background1, paraSpaceAfter: 10, valign: "top", isTextBox: true, objectName: "result bullets" });
 
   // 8. GUI vs CLI
   pres.addSection({ title: sections.cli });
@@ -226,6 +285,19 @@ async function diagram(name) {
   ], { x: 7.1, y: 2.0, w: 5.2, h: 4.3, fontSize: 14, fontFace: "Courier New", valign: "top", margin: 0, paraSpaceAfter: 4, isTextBox: true, objectName: "terminal text" });
   s.addText("AI はコマンドの出力を読み、次にやることを判断する", { x: 0.9, y: 5.3, w: 4.9, h: 1.1, fontSize: 16, italic: true, color: C.text2, margin: 0, valign: "top", isTextBox: true, objectName: "caption" });
 
+  // AI-2. Vercel プラグイン
+  s = msg(sections.ai, "Vercel プラグインで、AI が Vercel に詳しくなる",
+    "Vercel 公式の手順（vercel.com/get-started.md）に従い、AI エージェント（Claude Code）に Vercel プラグインを入れました。デプロイ・環境変数・ログ調査などの知識とコマンドが AI に追加されます。MCP（Vercel のプロジェクト情報を読む機能）を使うには、ブラウザでの認証が別途必要です。");
+  await fit(s, "term-09-plugin.png", 0.6, 1.55, 7.4, 4.9, "npx plugins add vercel/vercel-plugin で Claude Code にプラグインを入れた画面", "left");
+  const feats = [["41", "スキル（知識）"], ["5", "コマンド"], ["3", "専門エージェント"]];
+  feats.forEach(([n, label], i) => {
+    const y = 1.6 + i * 1.6;
+    card(s, 8.4, y, 4.3, 1.35, "EDE9FE", "plugin feat " + label);
+    s.addText(n, { x: 8.55, y, w: 1.5, h: 1.35, fontSize: 40, bold: true, color: C.accent3, align: "center", valign: "middle", isTextBox: true, objectName: "plugin num " + label });
+    s.addText(label, { x: 10.1, y, w: 2.5, h: 1.35, fontSize: 18, bold: true, color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: "plugin label " + label });
+  });
+  s.addText("＋ MCP（要ブラウザ認証）", { x: 8.4, y: 6.4, w: 4.3, h: 0.45, fontSize: 15, color: C.text2, align: "center", isTextBox: true, objectName: "plugin mcp" });
+
   // 12. 安全ルール
   s = msg(sections.ai, "AI に任せても、最後に決めるのは人間",
     "便利な一方で、AIは間違えることもあります。トークンは絶対に共有しない、本番公開や削除は人が承認する、出力を自分でも読む、の3つを守りましょう。");
@@ -247,7 +319,7 @@ async function diagram(name) {
   pres.addSection({ title: sections.end });
   s = pres.addSlide({ masterName: "Title Dark", sectionTitle: sections.end });
   s.addText("書く → vercel → 公開。\nあとはくり返すだけ", { placeholder: "title" });
-  s.addText("次の一歩：① HTML手順書を見ながら実際に公開　② API を1つ追加して再デプロイ　③ AI に依頼してデプロイしてみる", { placeholder: "body" });
+  s.addText("手順書：https://vercel-cli-deploy-guide.vercel.app\n次の一歩：① 手順書を見ながら実際に公開　② API を1つ追加して再デプロイ　③ AI に依頼してデプロイ", { placeholder: "body" });
   s.addImage({ data: await icon("FaTerminal", HEX.accent1), x: 11.0, y: 0.8, w: 1.3, h: 1.3, altText: "ターミナル", objectName: "terminal icon" });
   s.addNotes("今日のまとめです。一度準備すれば、コードを書いて vercel、確認して vercel --prod、のくり返しだけです。CLIだからこそAIにも任せられます。手順書HTMLのコピーボタンを使って、実際に公開してみましょう。");
 

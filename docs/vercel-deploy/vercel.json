@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/(.*)\\.pptx",
+      "headers": [
+        { "key": "Content-Type", "value": "application/vnd.openxmlformats-officedocument.presentationml.presentation" },
+        { "key": "Content-Disposition", "value": "attachment; filename=\"vercel-cli-deploy.pptx\"" }
+      ]
+    },
+    {
+      "source": "/diagrams/(.*)\\.drawio",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml" },
+        { "key": "Content-Disposition", "value": "attachment" }
+      ]
+    }
+  ]
+}

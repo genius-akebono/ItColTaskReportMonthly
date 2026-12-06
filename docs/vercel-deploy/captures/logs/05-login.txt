@@ -1,0 +1,7 @@
+$ vercel login
+> 
+  Visit https://vercel.com/oauth/device?user_code=QXDV-SRCH
+  （ブラウザでサインアップ → コードを確認して承認）
+✓ Logged in as akimoto-2735
+$ vercel whoami
+akimoto-2735

@@ -1,0 +1,12 @@
+$ mkdir -p ~/myapp && cd ~/myapp
+$ npm init -y && npm pkg set type=module
+$ npm install express
+added 65 packages, and audited 66 packages in 630ms
+found 0 vulnerabilities
+$ cat > index.js <<'EOF'  …（手順書のコードを貼り付け）
+$ npm start
+> myapp@1.0.0 start
+> node index.js
+http://localhost:3000
+$ curl -s localhost:3000/api/hello   # 別ターミナルで
+{"message":"Hello from Vercel","time":"2026-12-06T13:11:57.660Z"}

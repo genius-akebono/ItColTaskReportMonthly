@@ -1,0 +1,10 @@
+$ nvm install --lts
+Installing latest LTS version.
+Downloading and installing node v26.14.0...
+Checksums matched!
+Now using node v26.14.0 (npm v11.21.3)
+Creating default alias: default -> lts/* (-> v26.14.0)
+$ node -v
+v26.14.0
+$ npm -v
+11.21.3

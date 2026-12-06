@@ -1,0 +1,12 @@
+$ npx plugins add vercel/vercel-plugin --target claude-code --yes
+◇  Found 1 plugin(s)
+│  vercel-plugin  41 skills, 5 cmds, 3 agents, hooks, mcp  Build and deploy web…
+│  Targets:  Claude Code
+│  Scope:    user
+●  Installed vercel-plugin@vercel
+●  Done.  Restart your agent tools to load the plugins.
+$ claude plugin list
+  > vercel-plugin@vercel
+    Version: 0.58.0
+    Scope: user
+    Status: √ enabled

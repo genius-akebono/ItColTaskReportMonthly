@@ -29,6 +29,16 @@
   p, li { font-size: 16px; }
   figure { margin: 16px 0 24px; }
   figure img { width: 100%; border: 1px solid var(--line); border-radius: 12px; }
+  figure.shot img { border: 0; border-radius: 10px; box-shadow: 0 4px 16px rgba(15,23,42,.12); }
+  .dl { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .dl a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; border-radius: 10px; padding: 12px 18px; min-height: 44px; }
+  .dl .primary { background: var(--orange); color: #fff; }
+  .dl .primary:hover { background: #C2410C; }
+  .dl .ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+  .files a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); background: var(--soft); }
+  .files a:hover { border-color: var(--teal); }
+  .files small { display: block; color: var(--muted); font-size: 13px; }
   figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
   .card { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
@@ -61,9 +71,13 @@
 <body>
 <header>
   <div class="wrap">
-    <span class="badge">Ubuntu 22.04 / 24.04 対応</span>
+    <span class="badge">Ubuntu 24.04 で実機検証済み（Vercel CLI 68.6.0）</span>
     <h1>Vercel CLI で Node.js Webアプリを<br>無料ドメイン付きで公開する手順</h1>
     <p>コマンドは右上の「コピー」ボタンでクリップボードへ。そのまま Ubuntu のターミナルに貼り付けて実行できます。</p>
+    <div class="dl">
+      <a class="primary" href="vercel-cli-deploy.pptx" download>⬇ 授業スライド（PowerPoint）をダウンロード</a>
+      <a class="ghost" href="#downloads">図（draw.io）・教材ファイル一覧</a>
+    </div>
   </div>
 </header>
 
@@ -82,6 +96,7 @@
   <a href="#ai">9. AI から CLI を操作</a>
   <a href="#cheat">10. コマンド早見表</a>
   <a href="#trouble">11. トラブル対処</a>
+  <a href="#downloads">12. 教材ダウンロード</a>
 </nav>
 
 <main>
@@ -124,7 +139,9 @@ source ~/.bashrc</pre></div>
   <div class="cmd"><div class="bar"><span>bash — Node.js LTS をインストール</span><button class="copy">コピー</button></div><pre>nvm install --lts
 node -v
 npm -v</pre></div>
-  <p><code>v22.x.x</code> などのバージョンが表示されれば成功です。</p>
+  <p><code>v26.x.x</code> などのバージョンが表示されれば成功です（2026年12月時点の LTS は v26）。</p>
+  <figure class="shot"><img src="captures/term-03-node.png" alt="nvm install --lts を実行し Node.js v26.14.0 が入った画面" loading="lazy"><figcaption>実機での実行結果：Node.js v26.14.0 / npm 11.21.3</figcaption></figure>
+
 </section>
 
 <!-- 3 -->
@@ -132,6 +149,7 @@ npm -v</pre></div>
   <h2><span class="num">3</span>Vercel CLI をダウンロード・インストール</h2>
   <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>npm install -g vercel
 vercel --version</pre></div>
+  <figure class="shot"><img src="captures/term-04-cli.png" alt="npm install -g vercel を実行し Vercel CLI 68.6.0 が入った画面" loading="lazy"><figcaption>実機での実行結果：Vercel CLI 68.6.0</figcaption></figure>
   <p>バージョン番号が表示されれば OK です。CLI は <code>vercel</code> と <code>vc</code> のどちらの名前でも使えます。</p>
   <div class="note"><b>最新版に更新するとき</b>同じコマンド <code>npm install -g vercel@latest</code> を実行します。Express のゼロ設定デプロイには新しい CLI が必要なので、古い場合は更新してください。</div>
 </section>
@@ -139,14 +157,17 @@ vercel --version</pre></div>
 <!-- 4 -->
 <section id="login">
   <h2><span class="num">4</span>Vercel にログイン</h2>
-  <p>事前に <a href="https://vercel.com/signup" target="_blank" rel="noopener">vercel.com/signup</a> で無料アカウント（Hobby）を作成しておきます。GitHub アカウントでの登録が簡単です。</p>
+  <p>アカウントは <a href="https://vercel.com/signup" target="_blank" rel="noopener">vercel.com/signup</a> で先に作っても、<code>vercel login</code> で開くページの <b>Sign Up</b> から作っても構いません（無料の Hobby プラン）。メールアドレスのほか、Google・GitHub アカウントでも登録できます。</p>
   <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>vercel login</pre></div>
   <ol>
     <li>ターミナルに <b>URL と確認コード</b> が表示されます。</li>
-    <li>ブラウザでその URL を開き（ENTER で自動的に開く場合もあります）、コードを確認して <b>承認</b> します。</li>
+    <li>ブラウザでその URL を開きます。アカウントがなければ <b>Sign Up</b> → <b>Continue with Email</b> でメールアドレスを入力し、届いた確認コードで登録します。</li>
+    <li>ターミナルと同じ確認コードが表示されていることを確かめて <b>承認</b> します。</li>
     <li>ターミナルに戻り、ログイン完了のメッセージが出れば成功です。</li>
   </ol>
   <div class="cmd"><div class="bar"><span>bash — ログイン中のアカウントを確認</span><button class="copy">コピー</button></div><pre>vercel whoami</pre></div>
+  <figure class="shot"><img src="captures/browser-device.png" alt="Vercel のデバイス承認ページ。メールアドレス入力欄と Sign Up リンクがある" loading="lazy"><figcaption>ブラウザ側：vercel login の URL を開いた画面（アカウントがなければ下の Sign Up から作成）</figcaption></figure>
+  <figure class="shot"><img src="captures/term-05-login.png" alt="vercel login の実行結果。Logged in as akimoto-2735 と表示されている" loading="lazy"><figcaption>ターミナル側：承認すると Logged in と表示される</figcaption></figure>
 </section>
 
 <!-- 5 -->
@@ -198,6 +219,7 @@ EOF</pre></div>
 
   <h3>ローカルで動作確認</h3>
   <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>npm start</pre></div>
+  <figure class="shot"><img src="captures/term-06-app.png" alt="npm start でローカル起動し curl で API を確認した画面" loading="lazy"><figcaption>実機での実行結果：ローカルで起動し /api/hello が JSON を返した</figcaption></figure>
   <p>ブラウザで <code>http://localhost:3000</code> を開いて表示を確認したら、<code>Ctrl</code> + <code>C</code> で停止します。</p>
   <div class="note"><b>なぜ設定ファイルが不要？</b>Vercel は <code>index.js</code> / <code>app.js</code> / <code>server.js</code> などから Express アプリを export しているファイルを見つけ、自動でビルド設定を行います（ゼロコンフィグ）。<code>vercel.json</code> は必須ではありません。</div>
 </section>
@@ -209,15 +231,16 @@ EOF</pre></div>
   <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>cd ~/myapp
 vercel</pre></div>
   <table>
-    <tr><th>質問（表示は CLI のバージョンで多少異なります）</th><th>答え方</th></tr>
-    <tr><td>Set up and deploy “~/myapp”?</td><td><code>Y</code></td></tr>
-    <tr><td>Which scope should contain your project?</td><td>自分のアカウントを選んで Enter</td></tr>
-    <tr><td>Link to existing project?</td><td><code>N</code>（新規作成）</td></tr>
-    <tr><td>What’s your project’s name?</td><td><b>英小文字・数字・ハイフン</b>で入力（例: <code>myapp-taro</code>）→ これが URL になります</td></tr>
-    <tr><td>In which directory is your code located?</td><td><code>./</code> のまま Enter</td></tr>
-    <tr><td>Want to modify these settings?</td><td><code>N</code></td></tr>
+    <tr><th>質問（Vercel CLI 68 の表示）</th><th>答え方</th></tr>
+    <tr><td>? Which project?</td><td>↓キーで <b>Create a new project</b> を選んで Enter（2回目以降は既存プロジェクトに自動でつながります）</td></tr>
+    <tr><td>? Name?</td><td>プロジェクト名。<b>英小文字・数字・ハイフン</b>で入力（例: <code>myapp-taro</code>）。Enter だけならフォルダ名になる</td></tr>
+    <tr><td>Detected Express</td><td>質問ではなく表示。Express が自動検出されたという意味</td></tr>
+    <tr><td>? Customize settings? (y/N)</td><td><code>N</code>（そのまま Enter）</td></tr>
   </table>
+  <p>CLI の古い版では「Set up and deploy?」「Link to existing project?」などと聞かれます。迷ったら既定値のまま Enter で大丈夫です。</p>
   <p>完了すると URL が表示されます。新しいプロジェクトの<b>最初のデプロイは本番扱い</b>になり、2回目以降の <code>vercel</code> は確認用の <b>プレビュー URL</b>（毎回別の URL）になります。</p>
+  <figure class="shot"><img src="captures/term-07-first-deploy.png" alt="初回 vercel の実行画面。Create a new project を選び、Express を検出して公開" loading="lazy"><figcaption>実機での実行結果：9秒で公開。myapp は使用済みの名前だったため myapp-tawny-iota.vercel.app が自動で付いた</figcaption></figure>
+  <div class="warn"><b>名前がすでに使われているとき</b><code>プロジェクト名.vercel.app</code> を他の人が使っていると、<code>myapp-tawny-iota.vercel.app</code> のようなランダムな別名が自動で付きます。出力の <b>Aliased</b> に表示された URL が本番 URL です。</div>
   <div class="tip"><b>質問をすべて既定値で進めたいとき</b><code>vercel --yes</code> を使うと、質問をスキップしてフォルダ名をプロジェクト名にします。</div>
 </section>
 
@@ -227,7 +250,10 @@ vercel</pre></div>
   <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>vercel --prod</pre></div>
   <p>出力の <b>Production:</b> / <b>Aliased:</b> に表示される <code>https://プロジェクト名.vercel.app</code> が、無料で発行された本番ドメインです。HTTPS（SSL 証明書）も自動で設定されます。</p>
   <div class="cmd"><div class="bar"><span>bash — 公開を確認</span><button class="copy">コピー</button></div><pre>curl -s https://myapp-taro.vercel.app/api/hello</pre></div>
-  <p>※ <code>myapp-taro</code> は自分のプロジェクト名に置き換えてください。</p>
+  <p>※ <code>myapp-taro</code> は、自分の <b>Aliased</b> に表示された名前に置き換えてください。</p>
+  <figure class="shot"><img src="captures/term-08-prod.png" alt="vercel --prod と curl の実行画面" loading="lazy"><figcaption>実機での実行結果：vercel --prod で本番 URL が更新され、curl で確認</figcaption></figure>
+  <figure class="shot"><img src="captures/browser-app.png" alt="公開されたアプリのトップページ。Hello Vercel! と表示されている" loading="lazy"><figcaption>公開されたアプリをブラウザで開いた画面（https://myapp-tawny-iota.vercel.app）</figcaption></figure>
+
 
   <h3>（任意）好きな vercel.app サブドメインを付ける</h3>
   <p>空いている名前なら、デプロイに別名（エイリアス）を追加できます。</p>
@@ -266,6 +292,20 @@ vercel rollback                 # 1つ前の本番に戻す</pre></div>
 表示された URL に curl でアクセスして動作確認してください。
 エラーが出たらログを読んで原因を説明し、修正案を出してください。
 本番デプロイ（vercel --prod）は私が確認してから実行してください。</pre></div>
+
+  <h3>AI エージェントを Vercel 向けにセットアップする（公式手順）</h3>
+  <p>Vercel は AI エージェント向けの手順書 <a href="https://vercel.com/get-started.md" target="_blank" rel="noopener">vercel.com/get-started.md</a> を公開しています。これを AI に渡すと、次の3つを AI 自身が行います。</p>
+  <ol>
+    <li><b>CLI の導入とログイン</b>（この手順書の 3・4 と同じ）</li>
+    <li><b>Vercel プラグインの導入</b>：デプロイ・環境変数・ログ調査などの知識（スキル）とコマンドが AI に追加される</li>
+    <li><b>Vercel MCP の接続</b>：AI が Vercel のプロジェクトやデプロイの情報を直接読めるようになる（ブラウザでの認証が必要）</li>
+  </ol>
+  <div class="cmd"><div class="bar"><span>prompt — AI への依頼文</span><button class="copy">コピー</button></div><pre>Set up Vercel for me. Fetch https://vercel.com/get-started.md and follow it.</pre></div>
+  <div class="cmd"><div class="bar"><span>bash — Claude Code にプラグインを手動で入れる場合</span><button class="copy">コピー</button></div><pre>vercel setup plugin --agent claude-code
+# うまくいかないとき
+npx plugins add vercel/vercel-plugin --target claude-code --yes</pre></div>
+  <figure class="shot"><img src="captures/term-09-plugin.png" alt="npx plugins add でプラグインを入れ、claude plugin list で有効になったことを確認した画面" loading="lazy"><figcaption>実機での実行結果：vercel-plugin 0.58.0（41スキル・5コマンド・3エージェント）が有効になった</figcaption></figure>
+  <div class="note"><b>MCP の認証</b>プラグインは MCP サーバー <code>https://mcp.vercel.com</code> も登録します。Claude Code で <code>/mcp</code> を開き、<code>vercel</code> を選んでブラウザで認証すると使えるようになります。</div>
 
   <h3>AI や自動化で使うときのログイン（トークン方式）</h3>
   <p>対話ログインができない環境では、<a href="https://vercel.com/account/tokens" target="_blank" rel="noopener">vercel.com/account/tokens</a> でトークンを作成し、環境変数で渡します。</p>
@@ -320,6 +360,18 @@ vercel deploy --prod --yes --token "$VERCEL_TOKEN"   # 本番</pre></div>
     <dt>プロジェクト名を間違えた</dt>
     <dd><code>vercel project rename 旧名 新名</code> で変更し、<code>vercel --prod</code> で再デプロイすると <code>新名.vercel.app</code> になります。作り直す場合は <code>rm -rf .vercel</code> でリンクを解除して再度 <code>vercel</code>（古いものは <code>vercel project delete</code>）。</dd>
   </dl>
+</section>
+<!-- 12 -->
+<section id="downloads">
+  <h2><span class="num">12</span>教材ダウンロード</h2>
+  <div class="files">
+    <a href="vercel-cli-deploy.pptx" download><b>⬇ 授業スライド（.pptx）</b><small>18枚・1スライド1メッセージ・発表者ノート付き</small></a>
+    <a href="diagrams/01-architecture.drawio" download><b>⬇ 構成図（.drawio）</b><small>PC → Vercel → 利用者</small></a>
+    <a href="diagrams/02-cli-merit.drawio" download><b>⬇ GUI と CLI（.drawio）</b><small>CLI のメリット</small></a>
+    <a href="diagrams/03-deploy-flow.drawio" download><b>⬇ デプロイの流れ（.drawio）</b><small>6ステップ</small></a>
+    <a href="diagrams/04-ai-cli.drawio" download><b>⬇ AI × CLI（.drawio）</b><small>AI が CLI を操作するしくみ</small></a>
+  </div>
+  <p>.drawio ファイルは <a href="https://app.diagrams.net/" target="_blank" rel="noopener">draw.io（diagrams.net）</a> で開いて編集できます。</p>
 </section>
 </main>
 </div>

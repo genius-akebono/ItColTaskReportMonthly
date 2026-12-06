@@ -1,0 +1,6 @@
+$ npm install -g vercel
+
+added 2 packages in 4s
+$ vercel --version
+Vercel CLI 68.6.0 (native)
+68.6.0

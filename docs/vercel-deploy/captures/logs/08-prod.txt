@@ -1,0 +1,7 @@
+$ vercel --prod
+  Inspect         https://vercel.com/it-college6/myapp/FSUfWs3A4Rn8xAABwWBXErGwSe2a
+  Production      https://myapp-8gpw9zi14-it-college6.vercel.app
+▲ Aliased         https://myapp-tawny-iota.vercel.app
+✓ Ready
+$ curl -s https://myapp-tawny-iota.vercel.app/api/hello
+{"message":"Hello from Vercel","time":"2026-12-06T14:26:33.861Z"}
