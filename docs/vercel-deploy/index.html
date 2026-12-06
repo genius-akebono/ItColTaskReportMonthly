@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vercel CLI で Node.js Webアプリを無料公開する手順（Ubuntu）</title>
+<style>
+  :root {
+    --ink: #0F172A; --muted: #475569; --line: #E2E8F0; --bg: #FFFFFF; --soft: #F8FAFC;
+    --teal: #0D9488; --teal-l: #CCFBF1; --orange: #EA580C; --orange-l: #FFEDD5;
+    --purple: #7C3AED; --purple-l: #EDE9FE; --red: #DC2626; --red-l: #FEE2E2; --code: #0B1020;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.75; }
+  header { background: var(--ink); color: #fff; padding: 48px 24px 40px; }
+  header .wrap { max-width: 980px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.35; }
+  header p { margin: 0; color: #CBD5E1; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--orange); color: #fff; margin-bottom: 12px; font-weight: 700; }
+  .layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px 1fr; gap: 40px; padding: 32px 24px 80px; }
+  nav.toc { position: sticky; top: 16px; align-self: start; font-size: 14px; }
+  nav.toc b { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+  nav.toc a { display: block; color: var(--ink); text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+  nav.toc a:hover { background: var(--soft); color: var(--teal); }
+  main { min-width: 0; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 8px; display: flex; align-items: center; gap: 12px; }
+  h2 .num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-size: 16px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { font-size: 16px; }
+  figure { margin: 16px 0 24px; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 12px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h4 { margin: 0 0 4px; font-size: 16px; }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); }
+  .note, .warn, .tip { border-radius: 10px; padding: 12px 16px; margin: 16px 0; font-size: 15px; }
+  .note { background: var(--teal-l); }
+  .warn { background: var(--red-l); }
+  .tip { background: var(--purple-l); }
+  .note b, .warn b, .tip b { display: block; margin-bottom: 2px; }
+  code { font-family: "Courier New", ui-monospace, Menlo, monospace; background: #F1F5F9; padding: 1px 6px; border-radius: 4px; font-size: .92em; }
+  .cmd { position: relative; margin: 12px 0 20px; border-radius: 10px; background: var(--code); overflow: hidden; }
+  .cmd .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px; background: #1E293B; color: #94A3B8; font-size: 12px; }
+  .cmd pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: #E2E8F0; font: 14px/1.6 "Courier New", ui-monospace, Menlo, monospace; }
+  .cmd pre .c { color: #64748B; }
+  .copy { border: 0; border-radius: 6px; background: var(--teal); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 12px; cursor: pointer; }
+  .copy:hover { background: #0F766E; }
+  .copy.done { background: var(--orange); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  td code { white-space: nowrap; }
+  .qa dt { font-weight: 700; margin-top: 12px; }
+  .qa dd { margin: 4px 0 0 0; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; border-top: 1px solid var(--line); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } nav.toc { position: static; } }
+  @media print { nav.toc, .copy { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">Ubuntu 22.04 / 24.04 対応</span>
+    <h1>Vercel CLI で Node.js Webアプリを<br>無料ドメイン付きで公開する手順</h1>
+    <p>コマンドは右上の「コピー」ボタンでクリップボードへ。そのまま Ubuntu のターミナルに貼り付けて実行できます。</p>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <b>目次</b>
+  <a href="#overview">0. 全体像と仕組み</a>
+  <a href="#prep">1. Ubuntu の準備</a>
+  <a href="#node">2. Node.js を入れる</a>
+  <a href="#cli">3. Vercel CLI を入れる</a>
+  <a href="#login">4. ログイン</a>
+  <a href="#app">5. アプリを作る</a>
+  <a href="#preview">6. プレビュー公開</a>
+  <a href="#prod">7. 本番公開と無料ドメイン</a>
+  <a href="#update">8. 更新・運用</a>
+  <a href="#ai">9. AI から CLI を操作</a>
+  <a href="#cheat">10. コマンド早見表</a>
+  <a href="#trouble">11. トラブル対処</a>
+</nav>
+
+<main>
+<!-- 0 -->
+<section id="overview">
+  <h2><span class="num">0</span>全体像と仕組み</h2>
+  <p><b>Vercel</b> は、ソースコードを渡すだけで「ビルド → サーバー実行 → 世界中への配信 → HTTPS 付き URL の発行」までを自動で行うクラウドサービスです。<b>Vercel CLI</b> はそれをターミナルから操作するための公式コマンドラインツールです。</p>
+  <figure>
+    <img src="diagrams/01-architecture.png" alt="構成図：Ubuntu PC の Vercel CLI からコードをアップロードし、Vercel がビルド・Function 実行・CDN 配信・無料ドメイン発行を行い、利用者のブラウザが https でアクセスする">
+    <figcaption>図1　構成図（編集用: <a href="diagrams/01-architecture.drawio">01-architecture.drawio</a>）</figcaption>
+  </figure>
+  <div class="cards">
+    <div class="card"><h4>① ビルド</h4><p>アップロードされたコードで <code>npm install</code> を実行</p></div>
+    <div class="card"><h4>② Function</h4><p>Express アプリが「Vercel Function」として動く（サーバー管理不要）</p></div>
+    <div class="card"><h4>③ CDN</h4><p>静的ファイルは世界中の拠点から高速配信</p></div>
+    <div class="card"><h4>④ 無料ドメイン</h4><p><code>プロジェクト名.vercel.app</code> が HTTPS 付きで自動発行</p></div>
+  </div>
+  <div class="note"><b>無料で使える範囲</b>Hobby（無料）プランは個人・非商用利用向けです。独自ドメイン（例: example.com）を使わない限り、ドメイン代もかかりません。商用利用は Pro プランが必要です。</div>
+  <figure>
+    <img src="diagrams/03-deploy-flow.png" alt="デプロイの流れ：1 Node.js準備、2 Vercel CLIを入れる、3 ログイン、4 アプリを作る、5 プレビュー公開、6 本番公開でURL発行">
+    <figcaption>図2　この手順書の流れ（編集用: <a href="diagrams/03-deploy-flow.drawio">03-deploy-flow.drawio</a>）</figcaption>
+  </figure>
+</section>
+
+<!-- 1 -->
+<section id="prep">
+  <h2><span class="num">1</span>Ubuntu の準備</h2>
+  <p>ターミナルを開き（<code>Ctrl</code> + <code>Alt</code> + <code>T</code>）、必要なツールを入れます。</p>
+  <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>sudo apt update
+sudo apt install -y curl git</pre></div>
+  <div class="tip"><b>貼り付けのコツ</b>Ubuntu のターミナルでは <code>Ctrl</code> + <code>Shift</code> + <code>V</code> で貼り付けます（<code>Ctrl</code> + <code>V</code> ではありません）。</div>
+</section>
+
+<!-- 2 -->
+<section id="node">
+  <h2><span class="num">2</span>Node.js を入れる（nvm 経由）</h2>
+  <p>apt の Node.js は古いことが多いので、バージョン管理ツール <b>nvm</b> で最新 LTS を入れます。<code>sudo</code> なしで <code>npm i -g</code> できるのも利点です。</p>
+  <div class="cmd"><div class="bar"><span>bash — nvm をインストール</span><button class="copy">コピー</button></div><pre>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+source ~/.bashrc</pre></div>
+  <div class="cmd"><div class="bar"><span>bash — Node.js LTS をインストール</span><button class="copy">コピー</button></div><pre>nvm install --lts
+node -v
+npm -v</pre></div>
+  <p><code>v22.x.x</code> などのバージョンが表示されれば成功です。</p>
+</section>
+
+<!-- 3 -->
+<section id="cli">
+  <h2><span class="num">3</span>Vercel CLI をダウンロード・インストール</h2>
+  <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>npm install -g vercel
+vercel --version</pre></div>
+  <p>バージョン番号が表示されれば OK です。CLI は <code>vercel</code> と <code>vc</code> のどちらの名前でも使えます。</p>
+  <div class="note"><b>最新版に更新するとき</b>同じコマンド <code>npm install -g vercel@latest</code> を実行します。Express のゼロ設定デプロイには新しい CLI が必要なので、古い場合は更新してください。</div>
+</section>
+
+<!-- 4 -->
+<section id="login">
+  <h2><span class="num">4</span>Vercel にログイン</h2>
+  <p>事前に <a href="https://vercel.com/signup" target="_blank" rel="noopener">vercel.com/signup</a> で無料アカウント（Hobby）を作成しておきます。GitHub アカウントでの登録が簡単です。</p>
+  <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>vercel login</pre></div>
+  <ol>
+    <li>ターミナルに <b>URL と確認コード</b> が表示されます。</li>
+    <li>ブラウザでその URL を開き（ENTER で自動的に開く場合もあります）、コードを確認して <b>承認</b> します。</li>
+    <li>ターミナルに戻り、ログイン完了のメッセージが出れば成功です。</li>
+  </ol>
+  <div class="cmd"><div class="bar"><span>bash — ログイン中のアカウントを確認</span><button class="copy">コピー</button></div><pre>vercel whoami</pre></div>
+</section>
+
+<!-- 5 -->
+<section id="app">
+  <h2><span class="num">5</span>Node.js（Express）アプリを作る</h2>
+  <p>サンプルとして、トップページと JSON API を持つ小さな Express アプリを作ります。下のブロックは <b>まとめて貼り付ければ</b> フォルダ作成からファイル作成まで完了します。</p>
+  <div class="cmd"><div class="bar"><span>bash — プロジェクト作成</span><button class="copy">コピー</button></div><pre>mkdir -p ~/myapp && cd ~/myapp
+npm init -y
+npm pkg set type=module
+npm pkg set scripts.start="node index.js"
+npm install express</pre></div>
+
+  <div class="cmd"><div class="bar"><span>bash — index.js を作成</span><button class="copy">コピー</button></div><pre>cat &gt; index.js &lt;&lt;'EOF'
+import express from 'express';
+
+const app = express();
+
+// トップページ
+app.get('/', (req, res) =&gt; {
+  res.send(`&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;My App&lt;/title&gt;&lt;/head&gt;
+&lt;body style="font-family:sans-serif;text-align:center;padding:60px"&gt;
+  &lt;h1&gt;Hello Vercel! 🚀&lt;/h1&gt;
+  &lt;p&gt;Node.js + Express アプリが公開されました。&lt;/p&gt;
+  &lt;p&gt;&lt;a href="/api/hello"&gt;/api/hello を見る&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;`);
+});
+
+// JSON API
+app.get('/api/hello', (req, res) =&gt; {
+  res.json({ message: 'Hello from Vercel', time: new Date().toISOString() });
+});
+
+// ローカル実行時だけ待ち受け（Vercel 上では不要）
+if (!process.env.VERCEL) {
+  const port = process.env.PORT || 3000;
+  app.listen(port, () =&gt; console.log(`http://localhost:${port}`));
+}
+
+// Vercel は export された app を自動検出して Function として実行する
+export default app;
+EOF</pre></div>
+
+  <div class="cmd"><div class="bar"><span>bash — .gitignore を作成</span><button class="copy">コピー</button></div><pre>cat &gt; .gitignore &lt;&lt;'EOF'
+node_modules
+.vercel
+.env*
+EOF</pre></div>
+
+  <h3>ローカルで動作確認</h3>
+  <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>npm start</pre></div>
+  <p>ブラウザで <code>http://localhost:3000</code> を開いて表示を確認したら、<code>Ctrl</code> + <code>C</code> で停止します。</p>
+  <div class="note"><b>なぜ設定ファイルが不要？</b>Vercel は <code>index.js</code> / <code>app.js</code> / <code>server.js</code> などから Express アプリを export しているファイルを見つけ、自動でビルド設定を行います（ゼロコンフィグ）。<code>vercel.json</code> は必須ではありません。</div>
+</section>
+
+<!-- 6 -->
+<section id="preview">
+  <h2><span class="num">6</span>プレビュー公開（初回リンク）</h2>
+  <p>アプリのフォルダで <code>vercel</code> を実行します。初回はいくつか質問されます。</p>
+  <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>cd ~/myapp
+vercel</pre></div>
+  <table>
+    <tr><th>質問（表示は CLI のバージョンで多少異なります）</th><th>答え方</th></tr>
+    <tr><td>Set up and deploy “~/myapp”?</td><td><code>Y</code></td></tr>
+    <tr><td>Which scope should contain your project?</td><td>自分のアカウントを選んで Enter</td></tr>
+    <tr><td>Link to existing project?</td><td><code>N</code>（新規作成）</td></tr>
+    <tr><td>What’s your project’s name?</td><td><b>英小文字・数字・ハイフン</b>で入力（例: <code>myapp-taro</code>）→ これが URL になります</td></tr>
+    <tr><td>In which directory is your code located?</td><td><code>./</code> のまま Enter</td></tr>
+    <tr><td>Want to modify these settings?</td><td><code>N</code></td></tr>
+  </table>
+  <p>完了すると URL が表示されます。新しいプロジェクトの<b>最初のデプロイは本番扱い</b>になり、2回目以降の <code>vercel</code> は確認用の <b>プレビュー URL</b>（毎回別の URL）になります。</p>
+  <div class="tip"><b>質問をすべて既定値で進めたいとき</b><code>vercel --yes</code> を使うと、質問をスキップしてフォルダ名をプロジェクト名にします。</div>
+</section>
+
+<!-- 7 -->
+<section id="prod">
+  <h2><span class="num">7</span>本番公開と無料ドメインの発行</h2>
+  <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>vercel --prod</pre></div>
+  <p>出力の <b>Production:</b> / <b>Aliased:</b> に表示される <code>https://プロジェクト名.vercel.app</code> が、無料で発行された本番ドメインです。HTTPS（SSL 証明書）も自動で設定されます。</p>
+  <div class="cmd"><div class="bar"><span>bash — 公開を確認</span><button class="copy">コピー</button></div><pre>curl -s https://myapp-taro.vercel.app/api/hello</pre></div>
+  <p>※ <code>myapp-taro</code> は自分のプロジェクト名に置き換えてください。</p>
+
+  <h3>（任意）好きな vercel.app サブドメインを付ける</h3>
+  <p>空いている名前なら、デプロイに別名（エイリアス）を追加できます。</p>
+  <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre># 直前の本番デプロイ URL を確認
+vercel ls
+# デプロイURL に好きな名前を付ける（例）
+vercel alias set https://myapp-taro-xxxxxxxx.vercel.app taro-portfolio.vercel.app</pre></div>
+  <div class="warn"><b>注意</b><code>vercel.app</code> のサブドメインは早い者勝ちです。他の人が使っている名前は付けられません。また、エイリアスは次の本番デプロイで自動的には付け替わらないため、固定で使うならプロジェクト名をその名前にするのが確実です。</div>
+</section>
+
+<!-- 8 -->
+<section id="update">
+  <h2><span class="num">8</span>更新・運用</h2>
+  <p>コードを修正したら、もう一度コマンドを打つだけです。</p>
+  <div class="cmd"><div class="bar"><span>bash — 修正 → 確認 → 本番</span><button class="copy">コピー</button></div><pre>vercel          # プレビューで確認
+vercel --prod   # 問題なければ本番へ</pre></div>
+  <div class="cmd"><div class="bar"><span>bash — 環境変数（APIキーなど）を登録</span><button class="copy">コピー</button></div><pre>vercel env add MY_SECRET production
+vercel env ls</pre></div>
+  <p>コード内では <code>process.env.MY_SECRET</code> で読み出します。秘密情報はコードに直接書かないでください。</p>
+  <div class="cmd"><div class="bar"><span>bash — デプロイ一覧・ログ・ロールバック</span><button class="copy">コピー</button></div><pre>vercel ls                       # デプロイ一覧
+vercel logs --since 1h          # 直近1時間の実行ログ
+vercel rollback                 # 1つ前の本番に戻す</pre></div>
+  <div class="cmd"><div class="bar"><span>bash — 公開を止める（プロジェクトごと削除）</span><button class="copy">コピー</button></div><pre>vercel project delete myapp-taro</pre></div>
+</section>
+
+<!-- 9 -->
+<section id="ai">
+  <h2><span class="num">9</span>AI から CLI を経由して操作する</h2>
+  <p>CLI は「文字のコマンド」で操作できるため、AI エージェント（Claude Code など）がそのまま実行できます。人間は <b>日本語で目的を伝え</b>、AI がコマンドを組み立てて実行・結果確認・エラー修正までを行います。</p>
+  <figure>
+    <img src="diagrams/04-ai-cli.png" alt="AIがCLIを通して操作するしくみ：学生が日本語で依頼し、AIがターミナルでコマンドを実行、VercelのAPIから結果とURLが返り、AIが学生に報告する。エラー時はAIが修正して再実行し、重要な操作の前は人が承認する">
+    <figcaption>図3　AI × CLI の操作フロー（編集用: <a href="diagrams/04-ai-cli.drawio">04-ai-cli.drawio</a>）</figcaption>
+  </figure>
+  <h3>AI への依頼例（そのまま貼り付け可）</h3>
+  <div class="cmd"><div class="bar"><span>prompt</span><button class="copy">コピー</button></div><pre>~/myapp の Express アプリを Vercel CLI でプレビューデプロイして、
+表示された URL に curl でアクセスして動作確認してください。
+エラーが出たらログを読んで原因を説明し、修正案を出してください。
+本番デプロイ（vercel --prod）は私が確認してから実行してください。</pre></div>
+
+  <h3>AI や自動化で使うときのログイン（トークン方式）</h3>
+  <p>対話ログインができない環境では、<a href="https://vercel.com/account/tokens" target="_blank" rel="noopener">vercel.com/account/tokens</a> でトークンを作成し、環境変数で渡します。</p>
+  <div class="cmd"><div class="bar"><span>bash</span><button class="copy">コピー</button></div><pre>read -s -p "Vercel Token: " VERCEL_TOKEN &amp;&amp; export VERCEL_TOKEN &amp;&amp; echo
+vercel deploy --yes --token "$VERCEL_TOKEN"          # プレビュー
+vercel deploy --prod --yes --token "$VERCEL_TOKEN"   # 本番</pre></div>
+  <div class="warn"><b>安全のためのルール</b>
+    ・トークンはパスワードと同じ。チャットや GitHub に貼らない（<code>read -s</code> で画面に表示せず入力）。<br>
+    ・トークンには有効期限と範囲（スコープ）を設定し、不要になったら削除する。<br>
+    ・本番公開・削除・課金に関わる操作は、AI に任せきりにせず <b>人が確認してから</b> 実行する。
+  </div>
+  <figure>
+    <img src="diagrams/02-cli-merit.png" alt="GUIとCLIの比較：GUIは管理画面を開く・クリック・設定入力・アップロードと手順が多い。CLIは vercel --prod の1行で公開完了し、記録・共有・自動化ができる">
+    <figcaption>図4　GUI と CLI のちがい（編集用: <a href="diagrams/02-cli-merit.drawio">02-cli-merit.drawio</a>）</figcaption>
+  </figure>
+</section>
+
+<!-- 10 -->
+<section id="cheat">
+  <h2><span class="num">10</span>コマンド早見表</h2>
+  <table>
+    <tr><th>やりたいこと</th><th>コマンド</th></tr>
+    <tr><td>CLI をインストール / 更新（2026年12月時点 v68）</td><td><code>npm install -g vercel@latest</code></td></tr>
+    <tr><td>ログイン / 確認 / ログアウト</td><td><code>vercel login</code> / <code>vercel whoami</code> / <code>vercel logout</code></td></tr>
+    <tr><td>プレビュー公開</td><td><code>vercel</code></td></tr>
+    <tr><td>本番公開</td><td><code>vercel --prod</code></td></tr>
+    <tr><td>ローカルで Vercel と同じ環境を再現</td><td><code>vercel dev</code></td></tr>
+    <tr><td>デプロイ一覧</td><td><code>vercel ls</code></td></tr>
+    <tr><td>デプロイの詳細</td><td><code>vercel inspect &lt;URL&gt;</code></td></tr>
+    <tr><td>ログを見る</td><td><code>vercel logs --since 1h</code></td></tr>
+    <tr><td>環境変数</td><td><code>vercel env add / ls / rm</code></td></tr>
+    <tr><td>別名（サブドメイン）を付ける</td><td><code>vercel alias set &lt;デプロイURL&gt; &lt;名前&gt;.vercel.app</code></td></tr>
+    <tr><td>1つ前に戻す</td><td><code>vercel rollback</code></td></tr>
+    <tr><td>プロジェクト名（URL）を変更</td><td><code>vercel project rename &lt;旧&gt; &lt;新&gt;</code></td></tr>
+    <tr><td>プロジェクト削除</td><td><code>vercel project delete &lt;名前&gt;</code></td></tr>
+    <tr><td>ヘルプ</td><td><code>vercel help</code> / <code>vercel &lt;コマンド&gt; --help</code></td></tr>
+  </table>
+</section>
+
+<!-- 11 -->
+<section id="trouble">
+  <h2><span class="num">11</span>トラブル対処</h2>
+  <dl class="qa">
+    <dt>vercel: command not found</dt>
+    <dd>新しいターミナルを開くか <code>source ~/.bashrc</code> を実行。nvm で入れた Node.js が有効か <code>which node</code> で確認します。</dd>
+    <dt>npm install -g で EACCES（権限エラー）</dt>
+    <dd>apt の Node.js を使っている可能性があります。<code>sudo</code> を付けるのではなく、手順2の nvm で Node.js を入れ直してください。</dd>
+    <dt>デプロイ後に 404 / 500 エラー</dt>
+    <dd><code>vercel logs --since 1h</code> でログを確認。<code>index.js</code> の最後に <code>export default app;</code> があるか、<code>package.json</code> に <code>"type": "module"</code> があるかを確認します。</dd>
+    <dt>ブラウザが開かずログインできない（SSH 接続中など）</dt>
+    <dd>表示された URL を手元の PC のブラウザで開いて承認すれば OK。それも難しい場合は手順9のトークン方式を使います。</dd>
+    <dt>プロジェクト名を間違えた</dt>
+    <dd><code>vercel project rename 旧名 新名</code> で変更し、<code>vercel --prod</code> で再デプロイすると <code>新名.vercel.app</code> になります。作り直す場合は <code>rm -rf .vercel</code> でリンクを解除して再度 <code>vercel</code>（古いものは <code>vercel project delete</code>）。</dd>
+  </dl>
+</section>
+</main>
+</div>
+
+<footer>Vercel CLI デプロイ手順書 ／ 図の編集元ファイルは <code>diagrams/*.drawio</code>（draw.io / diagrams.net で開けます）</footer>
+
+<script>
+// コピーボタン：pre の中身（# 以降のコメントは残す）をクリップボードへ
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    // file:// で開いた場合などのフォールバック
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+}
+document.querySelectorAll('.cmd .copy').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.cmd').querySelector('pre').innerText.replace(/\n$/, '') + '\n';
+    await copyText(text);
+    btn.textContent = 'コピーしました ✓'; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('done'); }, 1600);
+  });
+});
+</script>
+</body>
+</html>

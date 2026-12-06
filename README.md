@@ -24,6 +24,9 @@ IT業務における作業実績を日々記録し、月次で集計・報告す
 
 ## 📖 ドキュメント
 
+### Vercel CLI デプロイ教材
+**場所**: `docs/vercel-deploy/`（手順書 `index.html`、スライド `vercel-cli-deploy.pptx`、draw.io 図）
+
 ### 外部設計書
 **場所**: `docs/external_design.html`
 
