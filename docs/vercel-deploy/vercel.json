@@ -2,17 +2,42 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
-      "source": "/(.*)\\.pptx",
+      "source": "/vercel-cli-deploy.pptx",
       "headers": [
-        { "key": "Content-Type", "value": "application/vnd.openxmlformats-officedocument.presentationml.presentation" },
-        { "key": "Content-Disposition", "value": "attachment; filename=\"vercel-cli-deploy.pptx\"" }
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"vercel-cli-deploy.pptx\""
+        }
+      ]
+    },
+    {
+      "source": "/materials/liff-setup.pptx",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"liff-setup.pptx\"; filename*=UTF-8''LIFF%E3%81%AE%E8%A8%AD%E5%AE%9A%E6%96%B9%E6%B3%95.pptx"
+        }
       ]
     },
     {
       "source": "/diagrams/(.*)\\.drawio",
       "headers": [
-        { "key": "Content-Type", "value": "application/xml" },
-        { "key": "Content-Disposition", "value": "attachment" }
+        {
+          "key": "Content-Type",
+          "value": "application/xml"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment"
+        }
       ]
     }
   ]

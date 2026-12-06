@@ -38,6 +38,13 @@
   .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
   .files a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); background: var(--soft); }
   .files a:hover { border-color: var(--teal); }
+  .feature { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 20px; align-items: center; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 16px 0 24px; background: #F0FDF4; }
+  .feature img { width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+  .feature h3 { margin: 0 0 4px; }
+  .feature p { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+  .feature .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; border-radius: 10px; background: #06C755; color: #fff; font-weight: 700; text-decoration: none; }
+  .feature .btn:hover { background: #05A847; }
+  @media (max-width: 600px) { .feature { grid-template-columns: 1fr; } }
   .files small { display: block; color: var(--muted); font-size: 13px; }
   figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
@@ -76,7 +83,8 @@
     <p>コマンドは右上の「コピー」ボタンでクリップボードへ。そのまま Ubuntu のターミナルに貼り付けて実行できます。</p>
     <div class="dl">
       <a class="primary" href="vercel-cli-deploy.pptx" download>⬇ 授業スライド（PowerPoint）をダウンロード</a>
-      <a class="ghost" href="#downloads">図（draw.io）・教材ファイル一覧</a>
+      <a class="ghost" href="materials/liff-setup.pptx" download="LIFFの設定方法.pptx">⬇ LIFF の設定方法（PowerPoint）</a>
+      <a class="ghost" href="#downloads">教材ファイル一覧</a>
     </div>
   </div>
 </header>
@@ -364,8 +372,17 @@ vercel deploy --prod --yes --token "$VERCEL_TOKEN"   # 本番</pre></div>
 <!-- 12 -->
 <section id="downloads">
   <h2><span class="num">12</span>教材ダウンロード</h2>
+  <div class="feature">
+    <img src="materials/liff-setup-cover.jpg" alt="スライド「LIFF の設定方法」の表紙。設定の流れ 6 手順が並んでいる" loading="lazy">
+    <div>
+      <h3>関連教材：LIFF の設定方法</h3>
+      <p>LINE Developers で LIFF アプリを登録し、スマートフォンの LINE で自分の Web ページを開くまでの手順（18枚・発表者ノート付き）。Vercel で公開した https の URL を、LIFF のエンドポイント URL に使えます。</p>
+      <a class="btn" href="materials/liff-setup.pptx" download="LIFFの設定方法.pptx">⬇ LIFFの設定方法.pptx をダウンロード</a>
+    </div>
+  </div>
   <div class="files">
     <a href="vercel-cli-deploy.pptx" download><b>⬇ 授業スライド（.pptx）</b><small>18枚・1スライド1メッセージ・発表者ノート付き</small></a>
+    <a href="materials/liff-setup.pptx" download="LIFFの設定方法.pptx"><b>⬇ LIFF の設定方法（.pptx）</b><small>LINE Developers で LIFF アプリを登録する手順・18枚</small></a>
     <a href="diagrams/01-architecture.drawio" download><b>⬇ 構成図（.drawio）</b><small>PC → Vercel → 利用者</small></a>
     <a href="diagrams/02-cli-merit.drawio" download><b>⬇ GUI と CLI（.drawio）</b><small>CLI のメリット</small></a>
     <a href="diagrams/03-deploy-flow.drawio" download><b>⬇ デプロイの流れ（.drawio）</b><small>6ステップ</small></a>

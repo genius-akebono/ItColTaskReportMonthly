@@ -9,6 +9,7 @@ Node.js（Express）Webアプリを Vercel CLI で無料ドメイン（`*.vercel
 |---|---|
 | `index.html` | 手順書（Ubuntu向け・各コマンドにコピーボタン付き） |
 | `vercel-cli-deploy.pptx` | 学生向けスライド（18枚・1スライド1メッセージ・発表者ノート付き・実機キャプチャ入り） |
+| `materials/liff-setup.pptx` | 関連教材「LIFF の設定方法」（18枚）。サイトでは「LIFFの設定方法.pptx」としてダウンロードされる。`liff-setup-cover.jpg` は表紙のサムネイル |
 | `captures/` | 実機での実行画面（`logs/*.txt` が元ログの抜粋、`term-*.png` / `browser-*.png` が画像） |
 | `vercel.json` / `.vercelignore` | 手順書サイトの公開設定（pptx・drawio をダウンロードさせる） |
 | `diagrams/*.drawio` | 図の編集元（draw.io / diagrams.net で開く） |
