@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINE のプロバイダーとは？ 自社名義で作るべき理由と正しい進め方</title>
+<style>
+  :root {
+    --ink: #1A1A1A; --muted: #555555; --line: #E3E3E3; --soft: #F7F7F7;
+    --green: #1E874B; --green-l: #E9F5EE; --line-green: #06C755;
+    --orange: #C8471B; --orange-l: #FCEEE8; --red: #C62828; --red-l: #FDECEC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; color: var(--ink); background: #fff; line-height: 1.8; }
+  header { background: var(--green); color: #fff; padding: 48px 24px 40px; }
+  header .wrap { max-width: 980px; margin: 0 auto; }
+  header .badge { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: #fff; color: var(--green); font-weight: 700; margin-bottom: 12px; }
+  header h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.4; }
+  header p { margin: 0; color: #E6F4EC; }
+  .layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px 1fr; gap: 40px; padding: 32px 24px 80px; }
+  nav.toc { position: sticky; top: 16px; align-self: start; font-size: 14px; }
+  nav.toc b { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+  nav.toc a { display: block; color: var(--ink); text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+  nav.toc a:hover { background: var(--green-l); color: var(--green); }
+  main { min-width: 0; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 8px; display: flex; align-items: center; gap: 12px; }
+  h2 .num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 16px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { font-size: 16px; }
+  figure { margin: 16px 0 8px; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 12px; display: block; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; }
+  figcaption a { color: var(--green); font-weight: 700; }
+  .conclusion { border: 2px solid var(--green); background: var(--green-l); border-radius: 14px; padding: 20px 24px; margin: 8px 0 24px; }
+  .conclusion strong { display: block; font-size: 20px; color: var(--green); margin-bottom: 4px; }
+  .conclusion p { margin: 0; }
+  .note, .warn, .tip { border-radius: 10px; padding: 12px 16px; margin: 16px 0; font-size: 15px; }
+  .note { background: var(--green-l); }
+  .warn { background: var(--red-l); }
+  .tip { background: var(--orange-l); }
+  .note b, .warn b, .tip b { display: block; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .tbl { overflow-x: auto; }
+  @media (max-width: 600px) { table { font-size: 14px; } th, td { padding: 8px; } }
+  td.c { text-align: center; }
+  .tree { font-family: "Courier New", ui-monospace, Menlo, monospace; background: #10151C; color: #E6EDF3; border-radius: 10px; padding: 16px 20px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre; }
+  .tree .g { color: #7EE2A8; } .tree .o { color: #FFB38A; }
+  .reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 16px 0; }
+  .reason { border: 1px solid #F3C9C9; background: #FFF8F8; border-radius: 12px; padding: 16px; }
+  .reason h4 { margin: 0 0 6px; font-size: 16px; color: var(--red); }
+  .reason p { margin: 0 0 8px; font-size: 14.5px; }
+  .reason .src { font-size: 12.5px; color: var(--muted); }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 16px 0; }
+  ol.steps li { counter-increment: s; position: relative; padding: 12px 16px 12px 60px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  ol.steps li b { display: block; }
+  .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+  .case { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--soft); }
+  .case h4 { margin: 0 0 8px; font-size: 16px; }
+  .case ul { margin: 0; padding-left: 20px; }
+  .case li { font-size: 14.5px; }
+  .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+  .files a { display: block; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); background: var(--soft); min-height: 44px; }
+  .files a:hover { border-color: var(--green); }
+  .files small { display: block; color: var(--muted); font-size: 13px; }
+  .refs li { font-size: 14px; }
+  a { color: var(--green); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; border-top: 1px solid var(--line); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } nav.toc { position: static; } header h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">LINE Developers × LINE公式アカウント</span>
+    <h1>LINE の「プロバイダー」とは？<br>自社名義で作るべき理由と、正しい進め方</h1>
+    <p>プロバイダー・チャネル・LINE公式アカウントの関係を図で整理し、他社のプロバイダーを使ってはいけない理由を説明します。</p>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <b>もくじ</b>
+    <a href="#conclusion">結論</a>
+    <a href="#words">1. 用語</a>
+    <a href="#relation">2. 関係のしくみ</a>
+    <a href="#why">3. 他社名義がダメな理由</a>
+    <a href="#userid">4. ユーザー ID のしくみ</a>
+    <a href="#howto">5. 正しい進め方</a>
+    <a href="#roles">6. 権限の早見表</a>
+    <a href="#cases">7. 状況別チェック</a>
+    <a href="#files">8. 図のダウンロード</a>
+    <a href="#refs">参考資料</a>
+  </nav>
+
+  <main>
+    <section id="conclusion">
+      <div class="conclusion">
+        <strong>結論：プロバイダーは必ず「自社名義」で作る</strong>
+        <p>制作会社や外部ツールの会社のプロバイダーを使って、自社の LINE公式アカウントを連携するのは避けます。LINE の公式ドキュメントも「企業・団体としてサービスを提供する場合は、その企業・団体の名前でプロバイダーを作成する」よう案内しています。外部に作業を任せるときも、<b>自社のプロバイダーに外部の人を「招待」する</b>形で進めます。</p>
+      </div>
+      <div class="note"><b>「規約違反」なのか？</b>LINE の公式ドキュメントでは、他社のプロバイダーの下にチャネルを作ることを「規約違反」とは書いていません。「将来的に問題が発生する可能性があるので、リスクを十分に検討して選ぶこと」と強く注意しています。この記事では、公式ドキュメントのこの表現に合わせて説明します。</div>
+    </section>
+
+    <section id="words">
+      <h2><span class="num">1</span>用語：3 つの登場人物</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>用語</th><th>ひとことで</th><th>どこで管理する？</th></tr></thead>
+        <tbody>
+          <tr><th>プロバイダー</th><td>サービスを提供する<b>運営主体</b>（会社・団体・個人）。チャネルの「親」。名前はユーザーの同意画面に表示される</td><td>LINE Developers コンソール</td></tr>
+          <tr><th>チャネル</th><td>Messaging API や LINE ログインなどの機能を使うための<b>通信路</b>。必ずどれか 1 つのプロバイダーに属する</td><td>LINE Developers コンソール</td></tr>
+          <tr><th>LINE公式アカウント</th><td>友だち追加・トーク・配信を行う<b>店舗やサービスのアカウント</b></td><td>LINE Official Account Manager</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tree">【<span class="g">プロバイダー</span>】（運営主体：自社名など）
+   │
+   ├── 【<span class="g">Messaging API チャネル</span>】 ══（1対1で自動連携）══ 【<span class="o">LINE公式アカウント</span>】
+   ├── 【<span class="g">LINE ログイン チャネル</span>】（LIFF アプリもここに登録）
+   └── 【<span class="g">LINE ミニアプリ チャネル</span>】</div>
+    </section>
+
+    <section id="relation">
+      <h2><span class="num">2</span>プロバイダーと LINE公式アカウントの関係</h2>
+      <p>プロバイダー（運営会社）が、LINE公式アカウント（店舗やサービス）を所有・管理する<b>親子の関係</b>です。</p>
+      <figure>
+        <img src="diagrams/01-relationship.png" alt="LINE Developers コンソールのプロバイダーの中に、Messaging API・LINEログイン・LINEミニアプリのチャネルがあり、Messaging API チャネルが LINE Official Account Manager の LINE公式アカウントと 1 対 1 で連携している図" width="2560" height="1440" loading="lazy">
+        <figcaption><span>図 1　プロバイダー・チャネル・LINE公式アカウントの関係</span><a href="diagrams/01-relationship.drawio" download>draw.io ファイル</a></figcaption>
+      </figure>
+      <h3>自動で作られるしくみ</h3>
+      <p>LINE Official Account Manager（<a href="https://manager.line.biz/" target="_blank" rel="noopener">manager.line.biz</a>）で「Messaging API を利用する」を有効にすると、途中で<b>どのプロバイダーに所属させるか</b>を選ぶ画面が出ます。選んだプロバイダーの下に Messaging API チャネルが自動で作られ、公式アカウントとつながります。</p>
+      <h3>1 対 1 で、やり直せない</h3>
+      <ul>
+        <li>1 つの LINE公式アカウントは、1 つのプロバイダー（その中の 1 つの Messaging API チャネル）にだけ結びつきます。</li>
+        <li>一度プロバイダーを選ぶと、<b>後から別のプロバイダーに変えることも、Messaging API との連携を解除することもできません</b>。</li>
+        <li>一度作ったチャネルを、後から別のプロバイダーへ移すこともできません。</li>
+      </ul>
+      <div class="warn"><b>だから最初の 1 回が勝負</b>「とりあえず制作会社のプロバイダーで」と選んでしまうと、あとから取り消せません。</div>
+    </section>
+
+    <section id="why">
+      <h2><span class="num">3</span>なぜ他社のプロバイダーだとダメなのか</h2>
+      <p>制作会社・システム開発会社・外部ツールの会社が、<b>自分たち（＝依頼主から見て他社）のプロバイダー</b>で依頼主の公式アカウントを連携してしまうことがあります。すると、次の問題が起きます。</p>
+      <figure>
+        <img src="diagrams/02-own-vs-other.png" alt="左は自社プロバイダーの中に自社のチャネルがあり、制作会社は権限付与で作業する正しい形。右は制作会社名義のプロバイダーの中に A社・B社・C社の公式アカウントが同居している誤った形" width="2560" height="1440" loading="lazy">
+        <figcaption><span>図 2　自社プロバイダー（○）と他社プロバイダー（×）</span><a href="diagrams/02-own-vs-other.drawio" download>draw.io ファイル</a></figcaption>
+      </figure>
+      <div class="reasons">
+        <div class="reason">
+          <h4>① 後から自社のプロバイダーへ移せない</h4>
+          <p>プロバイダーの変更も連携の解除もできません。自社に移したいときは、公式アカウント自体を新しく作り直すことになり、<b>今の友だちは新しいアカウントに引き継がれません</b>。</p>
+          <span class="src">根拠：Messaging API を始めよう「プロバイダー選択時の注意」</span>
+        </div>
+        <div class="reason">
+          <h4>② 管理の権限を他社がにぎる</h4>
+          <p>プロバイダーは「サービスを提供する主体」です。他社のプロバイダーの下にあると、システム上の管理権限は他社の手の中です。契約が終わるときにもめやすいポイントです。</p>
+          <span class="src">根拠：コンソールの概要「サービス提供者をプロバイダーとして登録」</span>
+        </div>
+        <div class="reason">
+          <h4>③ ユーザーに他社の名前が見える</h4>
+          <p>同じプロバイダーに LINE ログインなどを追加すると、同意画面に<b>プロバイダー名（＝制作会社の名前）</b>が提供元として表示されます。ユーザーはこの名前で提供元を判断します。</p>
+          <span class="src">根拠：コンソールの概要「プロバイダー名は同意画面に表示」</span>
+        </div>
+        <div class="reason">
+          <h4>④ 顧客データがつながらない</h4>
+          <p>あとで自社が LINE ミニアプリや別の公式アカウントを始めても、プロバイダーが違うと<b>ユーザー ID が別物</b>になり、同じお客様だと判別できません（次の章）。</p>
+          <span class="src">根拠：コンソールの概要「プロバイダーごとに異なるユーザー ID」</span>
+        </div>
+      </div>
+      <div class="tip"><b>公式ドキュメントが「特に注意」としているケース</b>
+        ・チャネルとプロバイダーを別々の個人または企業が管理している<br>
+        ・1 つのプロバイダーの下に、関係のないサービスや企業のチャネルを作る<br>
+        ・チャネルの運用ツールなどを提供する会社が管理するプロバイダーの下にチャネルを作る</div>
+    </section>
+
+    <section id="userid">
+      <h2><span class="num">4</span>ユーザー ID はプロバイダーごとに違う</h2>
+      <p>LINE は、同じ人にも<b>プロバイダーごとに違うユーザー ID</b>（<code>U</code> で始まる文字列）を割り当てます。同じプロバイダーの中なら、公式アカウントの友だちと、LINE ログイン・LIFF・ミニアプリでログインした人を、同じ ID で同じ人だと分かります。</p>
+      <figure>
+        <img src="diagrams/03-user-id.png" alt="同じLINEユーザーが、自社プロバイダーの公式アカウントとLINEログインでは同じユーザーID、他社プロバイダーの公式アカウントでは別のユーザーIDになる図" width="2560" height="1440" loading="lazy">
+        <figcaption><span>図 3　同じ人でもユーザー ID はプロバイダーごとに違う</span><a href="diagrams/03-user-id.drawio" download>draw.io ファイル</a></figcaption>
+      </figure>
+      <div class="note"><b>Messaging API と LINE ログインを連携させるなら</b>公式ドキュメントは「これらのチャネルを同じプロバイダーの下に作成する」よう案内しています。</div>
+    </section>
+
+    <section id="howto">
+      <h2><span class="num">5</span>正しい進め方（外部に開発・運用を任せる場合）</h2>
+      <p>制作会社や外部の配信ツールに構築・運用を頼む場合でも、<b>自社が主導して</b>次の順で進めます。</p>
+      <figure>
+        <img src="diagrams/04-right-steps.png" alt="1 自社でプロバイダーを作る、2 自社のプロバイダーで Messaging API を有効化、3 外部の担当者を権限付与で招待、4 納品後に権限を外す、の4ステップ" width="2560" height="1440" loading="lazy">
+        <figcaption><span>図 4　外部に任せるときの正しい進め方</span><a href="diagrams/04-right-steps.drawio" download>draw.io ファイル</a></figcaption>
+      </figure>
+      <ol class="steps">
+        <li><b>自社でプロバイダーを作る</b>自社の LINE ビジネス ID で LINE Developers コンソールにログインし、会社名（団体名）でプロバイダーを作ります。プロジェクト名や社内だけで使う名前は避けます。</li>
+        <li><b>自社のプロバイダーで Messaging API を有効にする</b>LINE Official Account Manager で Messaging API を有効にし、プロバイダーの選択画面で<b>自社のプロバイダー</b>を選びます。既存のプロバイダーを選ぶには、操作する人にそのプロバイダーの Admin 権限が必要です。</li>
+        <li><b>外部の担当者には「権限付与」で作業してもらう</b>プロバイダーまたはチャネルの権限設定から、外部の担当者を Admin や Member として招待します。必要以上に強い権限は渡しません。</li>
+        <li><b>納品後に不要な権限を外す</b>作業や契約が終わったら、外部の担当者の権限を削除します。</li>
+      </ol>
+    </section>
+
+    <section id="roles">
+      <h2><span class="num">6</span>権限の早見表</h2>
+      <p>外部の人を招待するときに選ぶ権限です。プロバイダーとチャネルで、別々に設定します。</p>
+      <div class="tbl"><table>
+        <thead><tr><th>どこ</th><th>権限</th><th>できること（概要）</th></tr></thead>
+        <tbody>
+          <tr><th rowspan="2">プロバイダー</th><td>Admin</td><td>プロバイダー名の編集・削除、チャネル一覧の閲覧、新しいチャネルの作成、開発者の追加・削除と権限設定</td></tr>
+          <tr><td>Member</td><td>プロバイダー名の閲覧のみ。チャネル側で「プロバイダーの権限を持つメンバーから登録」する対象になる</td></tr>
+          <tr><th rowspan="3">チャネル</th><td>Admin</td><td>チャネルの設定の閲覧・編集、チャネルシークレットの閲覧、権限設定（メンバー管理）、チャネルの削除</td></tr>
+          <tr><td>Member</td><td>主に閲覧（チャネル名・説明など）。「チャネル基本設定」の編集、チャネルシークレットの閲覧、権限設定はできない</td></tr>
+          <tr><td>Tester</td><td>ステータスが「開発中」のチャネル（LINE ログイン・ミニアプリなど）での動作確認</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>注意</b>プロバイダーの権限を付けても、チャネルの権限は自動では付きません。プロバイダーの Admin 権限があっても、チャネルの権限がなければ、そのチャネルの詳しい情報は見られません。細かい内容は公式の「権限を管理する」で確認してください。</div>
+    </section>
+
+    <section id="cases">
+      <h2><span class="num">7</span>状況別チェック</h2>
+      <div class="cases">
+        <div class="case">
+          <h4>これから新しく連携する</h4>
+          <ul>
+            <li>自社名義のプロバイダーがあるか確認。なければ作る</li>
+            <li>Messaging API の有効化は、自社のプロバイダーの Admin 権限を持つ自社の人が行う</li>
+            <li>LINE ログイン・LIFF・ミニアプリも同じプロバイダーにまとめる</li>
+          </ul>
+        </div>
+        <div class="case">
+          <h4>制作会社から「うちのプロバイダーで」と言われた</h4>
+          <ul>
+            <li>自社のプロバイダーを使いたいと伝える</li>
+            <li>制作会社の担当者は、自社のプロバイダー／チャネルに招待して作業してもらう</li>
+            <li>契約書に「納品後は権限を外す」ことも入れておくと安心</li>
+          </ul>
+        </div>
+        <div class="case">
+          <h4>すでに他社のプロバイダーで連携済み</h4>
+          <ul>
+            <li>プロバイダーの変更・連携解除はできない前提で考える</li>
+            <li>まず、そのプロバイダーとチャネルに自社の人を Admin として追加してもらい、管理できる状態をつくる</li>
+            <li>自社名義に移すには、新しい公式アカウントを自社プロバイダーで作り直す必要がある（友だちは引き継がれない）。影響が大きいので、LINE の窓口や販売パートナーにも相談する</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="files">
+      <h2><span class="num">8</span>図のダウンロード（draw.io）</h2>
+      <p>図はすべて draw.io（diagrams.net）で開いて編集できます。</p>
+      <div class="files">
+        <a href="diagrams/01-relationship.drawio" download>01-relationship.drawio<small>図 1　関係のしくみ</small></a>
+        <a href="diagrams/02-own-vs-other.drawio" download>02-own-vs-other.drawio<small>図 2　自社と他社の比較</small></a>
+        <a href="diagrams/03-user-id.drawio" download>03-user-id.drawio<small>図 3　ユーザー ID</small></a>
+        <a href="diagrams/04-right-steps.drawio" download>04-right-steps.drawio<small>図 4　正しい進め方</small></a>
+      </div>
+    </section>
+
+    <section id="refs">
+      <h2><span class="num">★</span>参考資料（LINE Developers 公式）</h2>
+      <ul class="refs">
+        <li><a href="https://developers.line.biz/ja/docs/line-developers-console/overview/" target="_blank" rel="noopener">LINE Developersコンソールの概要</a>（プロバイダー名の付け方、チャネルの移動不可、ユーザー ID、特に注意が必要なケース）</li>
+        <li><a href="https://developers.line.biz/ja/docs/messaging-api/getting-started/" target="_blank" rel="noopener">Messaging APIを始めよう</a>（Messaging API の有効化、プロバイダー選択時の注意）</li>
+        <li><a href="https://developers.line.biz/ja/docs/line-developers-console/managing-roles/" target="_blank" rel="noopener">権限を管理する</a>（プロバイダー・チャネルの権限）</li>
+      </ul>
+      <p style="font-size:13px;color:var(--muted)">2026 年 12 月に公式ドキュメントの内容を確認して作成しました。画面や仕様は変わることがあるので、作業の前に最新の公式ドキュメントを確認してください。</p>
+    </section>
+  </main>
+</div>
+<footer><a href="../">Vercel CLI 手順書のトップへ戻る</a></footer>
+</body>
+</html>

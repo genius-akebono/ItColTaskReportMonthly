@@ -246,9 +246,12 @@ function toSvg(d) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#FFFFFF"/>${out.join("")}${labels.join("")}</svg>`;
 }
 
+module.exports = { toDrawio, toSvg, P, MONO };
+if (require.main === module) {
 fs.mkdirSync(OUT, { recursive: true });
 for (const [key, d] of Object.entries(diagrams)) {
   fs.writeFileSync(path.join(OUT, `${key}.drawio`), toDrawio(key, d));
   fs.writeFileSync(path.join(OUT, `${key}.svg`), toSvg(d));
   console.log("wrote", key);
+}
 }
