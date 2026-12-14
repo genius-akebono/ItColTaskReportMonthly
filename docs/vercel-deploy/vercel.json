@@ -28,7 +28,7 @@
       ]
     },
     {
-      "source": "/diagrams/(.*)\\.drawio",
+      "source": "/(.*)\\.drawio",
       "headers": [
         {
           "key": "Content-Type",
