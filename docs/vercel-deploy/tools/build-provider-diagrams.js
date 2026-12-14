@@ -97,6 +97,57 @@ const diagrams = {
       { from: "s3", to: "s4", color: C.green, width: 3 },
     ],
   },
+
+  "05-best-practice": {
+    name: "権限の持たせ方",
+    nodes: [
+      title("ベストプラクティス：アカウントは自社、外部は「招待」で参加"),
+      { id: "co", kind: "group", x: 40, y: 96, w: 230, h: 590, label: "自社", fill: C.greenLight, stroke: C.green, fontColor: C.green },
+      { id: "adminA", kind: "actor", x: 130, y: 160, w: 50, h: 90, label: "管理者 A", stroke: C.green },
+      { id: "adminB", kind: "actor", x: 130, y: 330, w: 50, h: 90, label: "管理者 B", stroke: C.green },
+      { id: "coNote", kind: "text", x: 55, y: 480, w: 200, h: 190, label: "<b>管理者は 2 人以上</b>\n会社で管理する\nアカウントで登録\n（私物の LINE に\n頼らない）", fontSize: 16, fontColor: C.green },
+      { id: "dev", kind: "group", x: 310, y: 96, w: 620, h: 400, label: "LINE Developers コンソール", fill: C.slate, stroke: C.slateLine },
+      { id: "prov", kind: "group", x: 330, y: 150, w: 580, h: 330, label: "プロバイダー（自社名）　Admin ＝ 自社だけ", fill: C.greenLight, stroke: C.green, fontColor: C.green },
+      { id: "prod", x: 355, y: 215, w: 255, h: 140, label: "<b>本番</b> Messaging API\nチャネル\nAdmin：自社\n外部：渡さない／最小限", fill: C.white, stroke: C.green },
+      { id: "devch", x: 630, y: 215, w: 255, h: 140, label: "<b>開発用</b> チャネル\n（Messaging API・LIFF）\nAdmin：自社 ＋ 外部\n<b>開発の間だけ</b>", fill: C.orangeLight, stroke: C.orange },
+      { id: "provNote", kind: "text", x: 350, y: 370, w: 540, h: 100, label: "権限はチャネルごとに招待する（プロバイダーの権限を付けても自動では付かない）\nWebhook・トークン・LIFF の設定は <b>Admin だけ</b>ができる", fontSize: 15, fontColor: C.ink },
+      { id: "oam", kind: "group", x: 310, y: 520, w: 620, h: 166, label: "LINE Official Account Manager", fill: C.white, stroke: C.orange, fontColor: C.orange },
+      { id: "oa", x: 340, y: 575, w: 560, h: 90, label: "<b>LINE 公式アカウント</b>\n管理者：自社（2 人以上）　外部：必要な権限だけ", fill: C.orangeLight, stroke: C.orange },
+      { id: "ext", kind: "group", x: 970, y: 96, w: 270, h: 590, label: "外部（制作会社など）", fill: C.slate, stroke: C.slateLine },
+      { id: "vendor", kind: "actor", x: 1080, y: 230, w: 50, h: 90, label: "外部の開発者", stroke: C.ink },
+      { id: "extNote", kind: "text", x: 985, y: 400, w: 240, h: 150, label: "自分のアカウントで\n招待を受けて参加\n\n<span style=\"color:#C62828\"><b>ID・パスワードの\n共有はしない</b></span>", fontSize: 16, fontColor: C.ink },
+    ],
+    edges: [
+      { from: "adminA", to: "prod", label: "Admin", color: C.green, width: 3, exit: [1, 0.4], entry: [0, 0.3] },
+      { from: "adminB", to: "oa", label: "管理者", color: C.green, width: 3, exit: [1, 0.4], entry: [0, 0.5], points: [[300, 366], [300, 620]] },
+      { from: "vendor", to: "devch", label: "招待：Admin\n（期間限定）", color: C.orange, width: 3, dashed: true, exit: [0, 0.4], entry: [1, 0.4] },
+      { from: "vendor", to: "oa", label: "必要な\n権限だけ", color: C.slateLine, width: 2, dashed: true, exit: [1, 0.5], entry: [1, 0.5], points: [[1210, 275], [1210, 620]] },
+    ],
+  },
+
+  "06-lifecycle": {
+    name: "開始から終了まで",
+    nodes: [
+      title("外部に開発を任せるときの流れ（開始 → 終了）"),
+      ...[
+        ["l1", 40, "<b>1. 契約</b>\n名義は発注者\n終了時に権限を\n返すことを明記", C.greenLight, C.green],
+        ["l2", 290, "<b>2. 招待</b>\n外部の人の\nアカウントを\n開発用チャネルの\nAdmin に", C.greenLight, C.green],
+        ["l3", 540, "<b>3. 開発・テスト</b>\n開発用チャネルで\n動作を確認", C.greenLight, C.green],
+        ["l4", 790, "<b>4. 本番に反映</b>\n本番の設定は\n自社の Admin が行う\n（または期間限定で\n権限を渡す）", C.orangeLight, C.orange],
+        ["l5", 1040, "<b>5. 終了・片付け</b>\n① 権限を削除\n② シークレットと\nトークンを再発行\n③ システムを更新", C.redLight, C.red],
+      ].map(([id, x, label, fill, stroke]) => ({ id, x, y: 120, w: 210, h: 230, label, fill, stroke })),
+      { id: "why", x: 1040, y: 380, w: 210, h: 120, label: "<b>なぜ再発行？</b>\nAdmin だった人は\n値を見られたため", fill: C.white, stroke: C.red, fontSize: 16 },
+      { id: "audit", x: 40, y: 540, w: 590, h: 140, label: "<b>定期的に棚卸し</b>\nOA Manager と LINE Developers の両方で\n誰がどの権限を持っているか確認する（権限は別々に管理）", fill: C.white, stroke: C.slateLine },
+      { id: "limit", x: 660, y: 540, w: 590, h: 140, label: "<b>上限に注意</b>\n1 人の開発者が Admin になれる Messaging API チャネルは\n最大 100 個。多くの取引先を持つ制作会社は追加できないことも", fill: C.white, stroke: C.slateLine },
+    ],
+    edges: [
+      { from: "l1", to: "l2", color: C.green, width: 3 },
+      { from: "l2", to: "l3", color: C.green, width: 3 },
+      { from: "l3", to: "l4", color: C.green, width: 3 },
+      { from: "l4", to: "l5", color: C.orange, width: 3 },
+      { from: "l5", to: "why", color: C.red, width: 2, dashed: true },
+    ],
+  },
 };
 
 fs.mkdirSync(OUT, { recursive: true });
